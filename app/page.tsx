@@ -1,65 +1,104 @@
-import Image from "next/image";
+// src/app/page.tsx
+"use client"; // Required because we are using interactive state
+
+import { useState } from 'react';
+import { dictionaryEntries } from '../data/vocabulary';
 
 export default function Home() {
+  const [reviewMode, setReviewMode] = useState(false);
+  const [activeCategory, setActiveCategory] = useState("All");
+
+  // Filter words based on selected category
+  interface DictionaryEntry {
+    id: string;
+    native: string;
+    english: string;
+    category: string;
+    notes: string;
+  }
+
+  const filteredWords: DictionaryEntry[] = activeCategory === "All" 
+    ? dictionaryEntries 
+    : dictionaryEntries.filter(word => word.category === activeCategory);
+
+  // Get unique categories for the filter buttons
+  const categories = ["All", ...Array.from(new Set(dictionaryEntries.map(w => w.category)))];
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="min-h-screen bg-slate-50 text-slate-900 font-sans p-6 md:p-12">
+      
+      {/* Header & Controls */}
+      <header className="max-w-5xl mx-auto mb-12 text-center">
+        <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
+          Maqlaqs Dictionary Review
+        </h1>
+        <p className="text-lg text-slate-600 mb-8 max-w-2xl mx-auto">
+          Practice and review the vocabulary of the Klamath, Modoc, and Yahooskin peoples.
+        </p>
+
+        <div className="flex flex-col md:flex-row justify-center items-center gap-6 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          
+          {/* Category Filters */}
+          <div className="flex flex-wrap justify-center gap-2">
+            {categories.map(cat => (
+              <button 
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  activeCategory === cat ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {/* Review Mode Toggle */}
+          <div className="border-l-0 md:border-l-2 border-slate-200 pl-0 md:pl-6">
+            <button 
+              onClick={() => setReviewMode(!reviewMode)}
+              className={`px-6 py-2 rounded-lg text-sm font-bold tracking-wide transition-colors ${
+                reviewMode ? "bg-red-600 text-white" : "bg-slate-800 text-white hover:bg-slate-700"
+              }`}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              {reviewMode ? "Exit Review Mode" : "Enter Review Mode"}
+            </button>
+          </div>
+
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </header>
+
+      {/* Vocabulary Grid */}
+      <section className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredWords.map((word) => (
+          <div 
+            key={word.id} 
+            className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow relative flex flex-col justify-between"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-3 block">
+                {word.category}
+              </span>
+              
+              <h2 className="text-3xl font-black text-slate-900 mb-2">
+                {word.native}
+              </h2>
+              
+              {/* Conditional Rendering for Review Mode */}
+              <h3 className={`text-lg font-medium mb-4 transition-all duration-300 ${
+                reviewMode ? "text-transparent bg-slate-200 select-none blur-sm rounded" : "text-slate-700"
+              }`}>
+                {word.english}
+              </h3>
+            </div>
+            
+            <p className="text-xs text-slate-400 mt-4 border-t border-slate-100 pt-3">
+              {word.notes}
+            </p>
+          </div>
+        ))}
+      </section>
+
+    </main>
   );
 }
