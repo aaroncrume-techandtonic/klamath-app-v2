@@ -7,22 +7,30 @@ import { dictionaryEntries } from '../data/vocabulary';
 export default function Home() {
   const [reviewMode, setReviewMode] = useState(false);
   const [activeCategory, setActiveCategory] = useState("All");
+  const [playingAudioId, setPlayingAudioId] = useState<DictionaryEntry["id"] | null>(null);
 
   // Filter words based on selected category
   interface DictionaryEntry {
-    id: string;
+    id: string | number;
     native: string;
     english: string;
     category: string;
     notes: string;
+    pronunciation?: string;
   }
 
-  const filteredWords: DictionaryEntry[] = activeCategory === "All" 
-    ? dictionaryEntries 
-    : dictionaryEntries.filter(word => word.category === activeCategory);
+  const filteredWords: DictionaryEntry[] =
+    activeCategory === "All"
+      ? dictionaryEntries
+      : dictionaryEntries.filter((word) => word.category === activeCategory);
 
   // Get unique categories for the filter buttons
   const categories = ["All", ...Array.from(new Set(dictionaryEntries.map(w => w.category)))];
+
+  const speakWord = (word: string, id: DictionaryEntry["id"]) => {
+    const audio = new Audio(`https://example.com/${id}.mp3`);
+    audio.play().catch(() => console.error("Audio playback failed"));
+  };
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900 font-sans p-6 md:p-12">
@@ -98,6 +106,18 @@ export default function Home() {
           </div>
         ))}
       </section>
+
+      {/* Audio Player Controls */}
+      {playingAudioId && (
+        <div className="fixed bottom-0 left-0 right-0 bg-black text-white p-4 flex justify-center items-center z-10">
+          <button 
+            onClick={() => setPlayingAudioId(null)}
+            className="px-4 py-2 rounded-lg text-sm font-bold"
+          >
+            Stop
+          </button>
+        </div>
+      )}
 
     </main>
   );
